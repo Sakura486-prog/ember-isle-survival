@@ -436,68 +436,90 @@ const Render = {
       dir = Math.sin(this._t * 0.3 + w.y * 0.05 + i * 2.1) >= 0 ? 1 : -1;
     }
     const hunting = w.state === 'hunt';
-    const body = hunting ? '#4b5563' : '#6b7280';
-    const dark = hunting ? '#39404d' : '#565d68';
+    // Drawn 1.5x life size, in a lighter grey with a pale rim, so the
+    // silhouette still reads at a glance on dark night grass under the
+    // night tint. Bite range and movement are unchanged.
+    const body = hunting ? '#8b98a8' : '#a7b1bd';
+    const dark = hunting ? '#5b6675' : '#707c8a';
+    const rim = '#e6ebf2';
 
+    // Ground shadow, unscaled.
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ellipse(ctx, x, y + 8, 17, 5);
+    ellipse(ctx, x, y + 12, 26, 7);
     ctx.fill();
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1.5, 1.5);
 
     // Tail (tucked when repelled).
     ctx.strokeStyle = dark;
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(x - dir * 15, y - 2);
-    if (w.state === 'repel') ctx.lineTo(x - dir * 22, y + 5);
-    else ctx.lineTo(x - dir * 23, y - 7);
+    ctx.moveTo(-dir * 15, -2);
+    if (w.state === 'repel') ctx.lineTo(-dir * 22, 5);
+    else ctx.lineTo(-dir * 23, -7);
     ctx.stroke();
 
-    // Body and head.
+    // Body and head, rimmed so the outline holds at night.
     ctx.fillStyle = body;
-    ellipse(ctx, x, y, 16, 9);
+    ellipse(ctx, 0, 0, 16, 9);
     ctx.fill();
+    ctx.strokeStyle = rim;
+    ctx.lineWidth = 1.6;
+    ellipse(ctx, 0, 0, 16, 9);
+    ctx.stroke();
+    ctx.fillStyle = body;
     ctx.beginPath();
-    ctx.arc(x + dir * 13, y - 5, 7.5, 0, Math.PI * 2);
+    ctx.arc(dir * 13, -5, 7.5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = rim;
+    ctx.beginPath();
+    ctx.arc(dir * 13, -5, 7.5, 0, Math.PI * 2);
+    ctx.stroke();
     // Ears.
+    ctx.fillStyle = body;
     ctx.beginPath();
-    ctx.moveTo(x + dir * 9, y - 10);
-    ctx.lineTo(x + dir * 11, y - 17);
-    ctx.lineTo(x + dir * 14, y - 10);
+    ctx.moveTo(dir * 9, -10);
+    ctx.lineTo(dir * 11, -17);
+    ctx.lineTo(dir * 14, -10);
     ctx.closePath();
-    ctx.moveTo(x + dir * 15, y - 10);
-    ctx.lineTo(x + dir * 18, y - 16);
-    ctx.lineTo(x + dir * 19, y - 9);
+    ctx.moveTo(dir * 15, -10);
+    ctx.lineTo(dir * 18, -16);
+    ctx.lineTo(dir * 19, -9);
     ctx.closePath();
     ctx.fill();
     // Snout.
     ctx.fillStyle = dark;
-    ellipse(ctx, x + dir * 19, y - 3, 4, 3);
+    ellipse(ctx, dir * 19, -3, 4, 3);
     ctx.fill();
     // Legs.
     ctx.strokeStyle = dark;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(x - 9, y + 5);
-    ctx.lineTo(x - 9, y + 11);
-    ctx.moveTo(x - 2, y + 6);
-    ctx.lineTo(x - 2, y + 11);
-    ctx.moveTo(x + 5, y + 6);
-    ctx.lineTo(x + 5, y + 11);
-    ctx.moveTo(x + 11, y + 5);
-    ctx.lineTo(x + 11, y + 11);
+    ctx.moveTo(-9, 5);
+    ctx.lineTo(-9, 11);
+    ctx.moveTo(-2, 6);
+    ctx.lineTo(-2, 11);
+    ctx.moveTo(5, 6);
+    ctx.lineTo(5, 11);
+    ctx.moveTo(11, 5);
+    ctx.lineTo(11, 11);
     ctx.stroke();
     // Eyes: red while hunting.
     ctx.fillStyle = hunting ? '#ff4444' : '#ffd23f';
     ctx.beginPath();
-    ctx.arc(x + dir * 15, y - 7, 1.8, 0, Math.PI * 2);
+    ctx.arc(dir * 15, -7, 1.8, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.restore();
+
     if (hunting) {
       ctx.fillStyle = '#ff4444';
-      ctx.font = 'bold 14px system-ui, sans-serif';
+      ctx.font = 'bold 16px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('!', x, y - 24);
+      ctx.fillText('!', x, y - 36);
     }
   },
 
@@ -752,7 +774,7 @@ const Render = {
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
     ctx.font = '12px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('WASD / Arrows — move · Click — gather · E — eat berry · B — build · 1–4 — hotbar · Esc — pause', W / 2, H - 6);
+    ctx.fillText('WASD / Arrows — move · Click — gather · E — eat berry · B — build · F — feed fire · 1–4 — hotbar · Esc — pause', W / 2, H - 6);
     ctx.textAlign = 'left';
   },
 
